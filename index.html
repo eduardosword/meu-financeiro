@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14251d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Financeiro">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Meu Financeiro</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#19231d;--panel2:#202d25;--text:#f1f5f1;--muted:#a9b8ad;--green:#8bd2a0;--green2:#254d35;--line:#304037;--red:#e58d8d;--yellow:#e8c875}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));max-width:620px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}h1{font-size:21px;margin:0}small,.muted{color:var(--muted)}button,input,select{font:inherit}button{border:0;border-radius:14px;padding:13px 15px;background:var(--green);color:#102017;font-weight:700}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#4b2929;color:#ffe5e5}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}.hero{background:linear-gradient(145deg,#244c35,#183323);border:0}.hero .amount{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--panel2);border-radius:15px;padding:13px}.metric b{display:block;font-size:19px;margin-top:5px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}.tabs button{padding:11px 3px;font-size:13px}.tabs button.active{background:var(--green);color:#102017}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;background:#101914;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.pill{font-size:11px;color:var(--green);background:#203b2a;border-radius:99px;padding:5px 8px}.hidden{display:none!important}.notice{font-size:13px;color:var(--muted);line-height:1.45}.center{text-align:center}.error{color:var(--red)}.success{color:var(--green)}.topselect{max-width:155px}.bar{height:7px;border-radius:20px;background:#304037;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--green);width:0}.lock{min-height:80vh;display:flex;flex-direction:column;justify-content:center}.lock h2{font-size:25px}.footer{font-size:11px;text-align:center;color:#829187;margin:22px 0}
+</style>
+</head>
+<body>
+<section id="lock" class="lock">
+  <div class="center"><div style="font-size:38px">◈</div><h2>Meu Financeiro</h2><p class="muted">Seu controle financeiro, armazenado localmente.</p></div>
+  <div class="card">
+    <div id="lockIntro">
+      <p><b>Crie uma senha principal</b></p>
+      <p class="notice">Ela criptografa os dados deste aplicativo. Não existe recuperação automática: se esquecer a senha, os dados não poderão ser recuperados.</p>
+    </div>
+    <div class="field"><label for="pass">Senha principal</label><input id="pass" type="password" autocomplete="current-password" placeholder="Digite sua senha"></div>
+    <div class="field hidden" id="confirmWrap"><label for="pass2">Confirme a senha</label><input id="pass2" type="password" autocomplete="new-password" placeholder="Repita a senha"></div>
+    <button id="unlockBtn" style="width:100%">Continuar</button>
+    <p id="lockMsg" class="notice"></p>
+  </div>
+  <p class="footer">Sem conta, anúncios, analytics ou conexão bancária.</p>
+</section>
+
+<main id="app" class="hidden">
+<header><div><h1>Meu Financeiro</h1><small>Controle pessoal · R$</small></div><button class="secondary" id="lockNow">Bloquear</button></header>
+<div class="row">
+  <select id="accountSelect" class="topselect" aria-label="Conta">
+    <option value="all">Visão consolidada</option><option value="a">Conta A</option><option value="b">Conta B</option>
+  </select>
+  <select id="yearSelect" class="topselect" aria-label="Ano"></select>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="month">Mês</button><button data-tab="invest">Invest.</button><button data-tab="year">Ano</button><button data-tab="charts">Gráfico</button>
+</nav>
+<section id="month" class="tabpage">
+  <div class="field"><label>Mês</label><select id="monthSelect"></select></div>
+  <div class="card hero"><small style="color:#d0e8d6">SOBRA PREVISTA</small><div class="amount" id="forecast">R$ 0,00</div><div id="summaryLine" class="notice" style="color:#d0e8d6">Adicione ganhos e despesas para começar.</div></div>
+  <div class="grid">
+    <div class="metric"><small>Falta pagar</small><b id="toPay">R$ 0,00</b></div>
+    <div class="metric"><small>Saldo livre</small><b id="free">R$ 0,00</b></div>
+    <div class="metric"><small>Recebido no mês</small><b id="received">R$ 0,00</b></div>
+    <div class="metric"><small>Investido</small><b id="invested">R$ 0,00</b></div>
+  </div>
+  <div class="card"><div class="row"><b>Movimentações</b><button class="secondary" id="addBtn">+ Lançar</button></div><div id="transactions"></div></div>
+</section>
+<section id="invest" class="tabpage hidden">
+  <div class="card"><h3>Investimentos</h3><p class="notice">Informe o saldo atual já incluindo rendimentos. O aplicativo não soma o rendimento novamente.</p>
+  <div class="field"><label>Nome / instituição</label><input id="invName" placeholder="Ex.: Reserva"></div>
+  <div class="field"><label>Saldo atual (R$)</label><input id="invBalance" type="number" min="0" step="0.01" placeholder="0,00"></div>
+  <div class="field"><label>Aporte opcional neste mês (R$)</label><input id="invContribution" type="number" min="0" step="0.01" placeholder="0,00"></div>
+  <button id="saveInvest" style="width:100%">Salvar atualização</button></div><div class="card" id="investList"></div>
+</section>
+<section id="year" class="tabpage hidden">
+  <div class="card"><h3>Resumo do ano</h3><div id="yearSummary"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">Exportar movimentações (CSV)</button></div>
+  <p class="notice">O CSV pode ser aberto no Excel. A exportação é gerada no próprio aparelho.</p>
+</section>
+<section id="charts" class="tabpage hidden">
+  <div class="card"><h3>Despesas por categoria</h3><div id="categoryChart"></div></div>
+  <div class="card"><h3>Limite de despesas variáveis</h3><div class="field"><label>Limite mensal (R$)</label><input id="limitInput" type="number" min="0" step="0.01" placeholder="Sem limite definido"></div><button id="saveLimit" style="width:100%">Salvar limite</button><p id="limitStatus" class="notice"></p></div>
+</section>
+<div class="footer">Dados criptografados neste navegador. Sem sincronização.</div>
+</main>
+
+<dialog id="entryDialog" style="width:min(92vw,480px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px">
+<h3 id="dialogTitle">Novo lançamento</h3>
+<div class="field"><label>Tipo</label><select id="entryType"><option value="income">Ganho</option><option value="expense">Despesa</option></select></div>
+<div class="field"><label>Descrição</label><input id="entryName" placeholder="Ex.: Salário, mercado, aluguel"></div>
+<div class="field"><label>Valor (R$)</label><input id="entryAmount" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Data</label><input id="entryDate" type="date"></div>
+<div class="field"><label>Categoria</label><select id="entryCategory"><option>Salário</option><option>Moradia</option><option>Mercado</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Cartão</option><option>Empréstimo</option><option>Contas da casa</option><option>Outros</option></select></div>
+<div class="field"><label>Conta</label><select id="entryAccount"><option value="a">Conta A</option><option value="b">Conta B</option></select></div>
+<div class="field"><label>Status</label><select id="entryStatus"><option value="paid">Já recebido / pago</option><option value="pending">Previsto / pendente</option></select></div>
+<div class="actions"><button class="secondary" id="cancelEntry">Cancelar</button><button id="saveEntry">Salvar</button></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>new Date().toISOString().slice(0,10);
+const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let key=null, salt=null, data={transactions:[],investments:[],limits:{},meta:{}}, isNew=false;
+const enc=new TextEncoder(), dec=new TextDecoder();
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(password,s){const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encrypt(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));return {iv:b64(iv),ct:b64(ct)}}
+async function decrypt(blob){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},key,unb64(blob.ct));return JSON.parse(dec.decode(plain))}
+function getBlob(){return localStorage.getItem('mf_v1')}
+async function persist(){localStorage.setItem('mf_v1',JSON.stringify(await encrypt(data)))}
+async function unlock(){
+ const p=$('pass').value;if(!p){$('lockMsg').textContent='Digite uma senha.';return}
+ try{
+  const blob=getBlob();
+  if(!blob){if(p.length<10){$('lockMsg').textContent='Use uma senha com pelo menos 10 caracteres.';return}if($('pass2').value!==p){$('lockMsg').textContent='As senhas não coincidem.';return}
+   salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);localStorage.setItem('mf_salt',b64(salt));data={transactions:[],investments:[],limits:{},meta:{}};await persist();
+  }else{salt=unb64(localStorage.getItem('mf_salt'));key=await derive(p,salt);data=await decrypt(JSON.parse(blob))}
+  $('lock').classList.add('hidden');$('app').classList.remove('hidden');initApp();render();
+ }catch(e){key=null;$('lockMsg').textContent='Senha incorreta ou dados locais inválidos.'}
+}
+$('unlockBtn').onclick=unlock;
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+if(getBlob()){$('lockIntro').innerHTML='<p><b>Desbloquear Meu Financeiro</b></p><p class="notice">Seus dados estão criptografados neste navegador.</p>';$('confirmWrap').classList.add('hidden')}else{$('confirmWrap').classList.remove('hidden')}
+function initApp(){
+ const now=new Date();$('yearSelect').innerHTML=Array.from({length:12},(_,i)=>`<option>${now.getFullYear()-5+i}</option>`).join('');$('yearSelect').value=now.getFullYear();
+ $('monthSelect').innerHTML=months.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('monthSelect').value=now.getMonth();
+ $('entryDate').value=today();
+}
+function scoped(){const a=$('accountSelect').value;return data.transactions.filter(t=>a==='all'||t.account===a)}
+function render(){
+ const y=+$('yearSelect').value,m=+$('monthSelect').value,a=$('accountSelect').value;
+ const tx=scoped(), ym=tx.filter(t=>t.date.slice(0,4)==y&&+t.date.slice(5,7)===m+1);
+ const inc=ym.filter(t=>t.type==='income'&&t.status==='paid').reduce((s,t)=>s+t.amount,0);
+ const pending=ym.filter(t=>t.type==='expense'&&t.status==='pending').reduce((s,t)=>s+t.amount,0);
+ const paid=ym.filter(t=>t.type==='expense'&&t.status==='paid').reduce((s,t)=>s+t.amount,0);
+ const forecast=ym.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0)-paid-pending;
+ const allPaidIncome=tx.filter(t=>t.type==='income'&&t.status==='paid').reduce((s,t)=>s+t.amount,0);
+ const allPaidExpense=tx.filter(t=>t.type==='expense'&&t.status==='paid').reduce((s,t)=>s+t.amount,0);
+ $('forecast').textContent=fmt(forecast);$('summaryLine').textContent=`${fmt(inc)} recebidos · ${fmt(pending)} a pagar · ${fmt(paid)} pagos`;
+ $('toPay').textContent=fmt(pending);$('free').textContent=fmt(allPaidIncome-allPaidExpense);$('received').textContent=fmt(inc);
+ $('invested').textContent=fmt(data.investments.filter(v=>a==='all'||v.account===a).reduce((s,v)=>s+v.balance,0));
+ $('transactions').innerHTML=ym.slice().sort((x,z)=>x.date.localeCompare(z.date)).map(t=>`<div class="listitem row"><div><b>${esc(t.name)}</b><div class="notice">${t.date.split('-').reverse().join('/')} · ${esc(t.category)} · ${t.account==='a'?'Conta A':'Conta B'}</div></div><div style="text-align:right"><b>${fmt(t.amount)}</b><div class="pill">${t.status==='paid'?'Confirmado':'Pendente'}</div></div></div>`).join('')||'<p class="notice">Nenhuma movimentação neste mês.</p>';
+ const yearTx=tx.filter(t=>+t.date.slice(0,4)===y);const yi=yearTx.filter(t=>t.type==='income'&&t.status==='paid').reduce((s,t)=>s+t.amount,0);const ye=yearTx.filter(t=>t.type==='expense'&&t.status==='paid').reduce((s,t)=>s+t.amount,0);
+ $('yearSummary').innerHTML=`<div class="metric"><small>Ganhos recebidos</small><b>${fmt(yi)}</b></div><div class="metric" style="margin-top:8px"><small>Despesas pagas</small><b>${fmt(ye)}</b></div><div class="metric" style="margin-top:8px"><small>Resultado</small><b>${fmt(yi-ye)}</b></div>`;
+ const cats={};yearTx.filter(t=>t.type==='expense'&&t.status==='paid').forEach(t=>cats[t.category]=(cats[t.category]||0)+t.amount);
+ $('categoryChart').innerHTML=Object.entries(cats).sort((x,z)=>z[1]-x[1]).map(([c,v])=>`<div style="margin:12px 0"><div class="row"><span>${esc(c)}</span><b>${fmt(v)}</b></div><div class="bar"><span style="width:${Math.max(2,v/Math.max(...Object.values(cats))*100)}%"></span></div></div>`).join('')||'<p class="notice">Sem despesas registradas neste ano.</p>';
+ const lim=data.limits[`${a}_${y}_${m}`]||0;$('limitInput').value=lim||'';$('limitStatus').textContent=lim?`Limite definido: ${fmt(lim)}`:'Nenhum limite definido para este mês.';
+ $('investList').innerHTML='<h3>Posições cadastradas</h3>'+(data.investments.filter(v=>a==='all'||v.account===a).map(v=>`<div class="listitem row"><span>${esc(v.name)} · ${v.account==='a'?'Conta A':'Conta B'}</span><b>${fmt(v.balance)}</b></div>`).join('')||'<p class="notice">Nenhum investimento cadastrado.</p>');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+$('yearSelect').onchange=render;$('monthSelect').onchange=render;$('accountSelect').onchange=render;
+$('addBtn').onclick=()=>{$('entryDialog').showModal()};
+$('cancelEntry').onclick=()=>$('entryDialog').close();
+$('saveEntry').onclick=async()=>{const name=$('entryName').value.trim(),amount=Number($('entryAmount').value),date=$('entryDate').value;if(!name||!amount||amount<=0||!date){alert('Preencha descrição, valor e data.');return}
+ data.transactions.push({id:crypto.randomUUID(),type:$('entryType').value,name,amount,date,category:$('entryCategory').value,account:$('entryAccount').value,status:$('entryStatus').value});await persist();$('entryDialog').close();$('entryName').value='';$('entryAmount').value='';render()};
+$('saveInvest').onclick=async()=>{const name=$('invName').value.trim(),balance=Number($('invBalance').value),contribution=Number($('invContribution').value||0),account=$('accountSelect').value==='b'?'b':'a';if(!name||balance<0||!Number.isFinite(balance)){alert('Informe nome e saldo válido.');return}data.investments=data.investments.filter(v=>!(v.name.toLowerCase()===name.toLowerCase()&&v.account===account));data.investments.push({name,balance,contribution,account,updated:today()});await persist();$('invName').value='';$('invBalance').value='';$('invContribution').value='';render()};
+$('saveLimit').onclick=async()=>{const a=$('accountSelect').value,y=$('yearSelect').value,m=$('monthSelect').value,v=Number($('limitInput').value);data.limits[`${a}_${y}_${m}`]=v;await persist();render()};
+$('exportCsv').onclick=()=>{const rows=[['Data','Conta','Tipo','Descrição','Categoria','Status','Valor'],...scoped().filter(t=>t.date.startsWith($('yearSelect').value)).map(t=>[t.date,t.account,t.type,t.name,t.category,t.status,t.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='financeiro-'+$('yearSelect').value+'.csv';a.click();URL.revokeObjectURL(url)};
+$('lockNow').onclick=()=>{key=null;data={transactions:[],investments:[],limits:{},meta:{}};$('app').classList.add('hidden');$('lock').classList.remove('hidden');$('pass').value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
